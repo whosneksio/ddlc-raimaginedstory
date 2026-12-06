@@ -1,0 +1,55 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify Python backend syntax
+        run: |
+          python3 -B -c "import glob, py_compile; [py_compile.compile(p, doraise=True) for p in sorted(glob.glob('game/ai_mod/*.py'))]"
+
+      - name: Package mod archive
+        env:
+          GITHUB_REF_TYPE: ${{ github.ref_type }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v1.0.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          STAGE_DIR=$(mktemp -d)
+          cp -r game "$STAGE_DIR/game"
+          cp README.md "$STAGE_DIR/README.md"
+          find "$STAGE_DIR" -type d \( -name "__pycache__" -o -name "raimagined_story_data" \) -exec rm -rf {} +
+          find "$STAGE_DIR" -type f \( -name "*.pyc" -o -name "*.pyo" -o -name "*.rpyc" \) -delete
+          (cd "$STAGE_DIR" && zip -r "${GITHUB_WORKSPACE}/RAImaginedStory-${TAG}.zip" game README.md)
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "RAImaginedStory-${RELEASE_TAG}.zip" --clobber
+          else
+            gh release create "$RELEASE_TAG" "RAImaginedStory-${RELEASE_TAG}.zip" \
+              --target "$GITHUB_SHA" \
+              --title "RAImaginedStory $RELEASE_TAG" \
+              --generate-notes
+          fi

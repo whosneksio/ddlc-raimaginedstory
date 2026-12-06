@@ -1,0 +1,13 @@
+*.rpyc
+*.pyc
+*.pyo
+__pycache__/
+game/raimagined_story_data/
+game/saves/
+game/cache/
+game/firstrun
+log.txt
+traceback.txt
+errors.txt
+.DS_Store
+Thumbs.db
