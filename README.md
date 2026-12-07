@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/logo.png" alt="RAImaginedStory logo" width="140" />
+</p>
+
 # RAImaginedStory
 
 Step back into the Literature Club with **RAImaginedStory**, an unofficial fan-made AI mod for **Doki Doki Literature Club!** where every conversation, scene, and story unfolds dynamically around you.
@@ -105,6 +109,8 @@ game/
 │   ├── memory.py            # Static prompt cache, KV memory store, client-side retrieval
 │   ├── parser.py            # JSON/SSE beat extraction and punctuation cleanup
 │   └── client.py            # OpenAI-compatible HTTP/SSE client (urllib + curl fallback)
+├── gui/
+│   └── logo.png             # Custom RAImaginedStory main menu logo
 ├── ai_mod_stage.rpy         # Sprite expression map, stage rebalancing, BG/music/SFX, textbox
 ├── ai_mod_engine.rpy        # Session helpers, stream worker, undo/timeline/input logic
 ├── ai_mod_story.rpy         # Session defaults, load hook, story entry and main loop
